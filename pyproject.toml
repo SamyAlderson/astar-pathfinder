@@ -7,7 +7,7 @@ name = "astar-pathfinder"
 version = "1.0.0"
 description = "A* pathfinding on NumPy grids, with an 8-connected option that refuses to cut corners"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Samy Alderson" }]
 dependencies = ["numpy>=1.23"]
@@ -23,7 +23,7 @@ packages = ["src"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
