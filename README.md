@@ -1,212 +1,132 @@
 # astar-pathfinder
 
-[![GitHub license](https://img.shields.io/github/license/samyalderson/astar-pathfinder)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/samyalderson/astar-pathfinder?style=flat)](https://github.com/samyalderson/astar-pathfinder/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/samyalderson/astar-pathfinder)](https://github.com/samyalderson/astar-pathfinder/issues)
-[![npm version](https://img.shields.io/npm/v/astar-pathfinder.svg)](https://www.npmjs.com/package/astar-pathfinder)
-[![Build Status](https://github.com/samyalderson/astar-pathfinder/actions/workflows/ci.yml/badge.svg)](https://github.com/samyalderson/astar-pathfinder/actions)
-[![Coverage Status](https://img.shields.io/codecov/c/github/samyalderson/astar-pathfinder)](https://codecov.io/gh/samyalderson/astar-pathfinder)
+A* pathfinding on cost grids, backed by NumPy.
 
-A lightweight, dependency‑free implementation of the A\* path‑finding algorithm for JavaScript/TypeScript projects.
-The library ships with thorough documentation, clear usage examples, and a test suite that guarantees correctness.
+`astar_search` returns the cheapest list of cells between two points, on a grid
+where every cell carries a positive traversal cost and walls are stored as
+`inf`. Diagonal moves are optional and refuse to squeeze through the junction
+of two walls.
 
----
-
-## Table of Contents
-
-- [Features](#features)
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [API Overview](#api-overview)
-- [Architecture](#architecture)
-- [Testing](#testing)
-- [Contribution Guidelines](#contribution-guidelines)
-- [License](#license)
-
----
-
-## Features
-
-- **Improved documentation** – exhaustive JSDoc comments and a searchable API reference.
-- **Better examples** – ready‑to‑run snippets for grid‑based, weighted, and dynamic environments.
-- **Clear usage** – intuitive TypeScript typings, zero‑runtime dependencies.
-- **Customizable heuristics** – plug‑in your own distance functions.
-- **Performance‑oriented** – optimized open‑list handling with a binary heap.
-
----
-
-## Installation
+## Install
 
 ```bash
-# Using npm
-npm install astar-pathfinder
-
-# Using yarn
-yarn add astar-pathfinder
-
-# Using pnpm
-pnpm add astar-pathfinder
+pip install -r requirements.txt
 ```
 
-The package works in Node.js (>=14) and modern browsers. No additional polyfills are required.
+The package itself is importable straight from the repository root; there is no
+build step and nothing to publish.
 
----
-
-## Quick Start
-
-```ts
-import { AStar, GridNode } from 'astar-pathfinder';
-
-// 1️⃣ Define a grid (2‑D array of walkable / blocked cells)
-const matrix = [
-  [0, 0, 0, 0],
-  [1, 1, 0, 1],
-  [0, 0, 0, 0],
-  [0, 1, 1, 0],
-];
-
-// 2️⃣ Create nodes from the matrix
-const nodes: GridNode[][] = matrix.map((row, y) =>
-  row.map((walkable, x) => new GridNode(x, y, walkable === 0))
-);
-
-// 3️⃣ Instantiate the algorithm
-const astar = new AStar({
-  heuristic: AStar.manhattan, // built‑in heuristic, can be replaced
-  diagonalAllowed: false,
-});
-
-// 4️⃣ Find a path
-const start = nodes[0][0]; // top‑left corner
-const goal  = nodes[3][3]; // bottom‑right corner
-
-const path = astar.findPath(start, goal, nodes);
-
-if (path) {
-  console.log('Path found:', path.map(p => `(${p.x},${p.y})`).join(' → '));
-} else {
-  console.log('No path could be found.');
-}
-```
-
-**Result**
-
-```
-Path found: (0,0) → (1,0) → (2,0) → (2,1) → (2,2) → (3,2) → (3,3)
-```
-
-### Advanced Example – Weighted Tiles & Diagonal Moves
-
-```ts
-import { AStar, GridNode } from 'astar-pathfinder';
-
-const matrix = [
-  [1, 2, 1],
-  [1, 5, 1],
-  [1, 1, 1],
-];
-
-// Create nodes with custom movement costs
-const nodes = matrix.map((row, y) =>
-  row.map((cost, x) => new GridNode(x, y, true, cost))
-);
-
-const astar = new AStar({
-  heuristic: AStar.euclidean,
-  diagonalAllowed: true,
-});
-
-const path = astar.findPath(nodes[0][0], nodes[2][2], nodes);
-console.log(path?.map(p => p.cost));
-```
-
----
-
-## API Overview
-
-| Class / Function | Description |
-|------------------|-------------|
-| `AStar` | Core engine. Accepts configuration options (`heuristic`, `diagonalAllowed`, `maxIterations`). |
-| `AStar.findPath(start, goal, grid)` | Returns an ordered array of `GridNode` objects representing the optimal path, or `null` if none exists. |
-| `AStar.manhattan(a, b)` | Built‑in Manhattan distance heuristic (default for orthogonal movement). |
-| `AStar.euclidean(a, b)` | Euclidean distance (useful for diagonal movement). |
-| `GridNode` | Represents a single cell. Properties: `x`, `y`, `walkable`, `cost` (default = 1). |
-| `BinaryHeap` (internal) | Efficient priority‑queue used for the open list. Not part of the public API but documented for contributors. |
-
-Full API reference can be generated locally with:
+## Command line demo
 
 ```bash
-npm run docs
+python -m src.main
 ```
 
-The generated docs are also hosted on GitHub Pages at `https://samyalderson.github.io/astar-pathfinder/`.
-
----
-
-## Architecture
-
 ```
-src/
-├─ core/
-│   └─ AStar.ts          ← Main algorithm implementation
-├─ structures/
-│   ├─ GridNode.ts       ← Node definition & helpers
-│   └─ BinaryHeap.ts     ← Generic binary heap (open list)
-├─ heuristics/
-│   ├─ manhattan.ts
-│   └─ euclidean.ts
-├─ utils/
-│   └─ helpers.ts        ← Miscellaneous utilities
-└─ index.ts              ← Public entry point (re‑exports)
+S..........
+*..........
+*...###....
+*...###....
+*..........
+**********G
+
+15 steps, 15 cost (manhattan, 4-connected)
 ```
 
-* **Separation of concerns** – The algorithm (`AStar`) does not depend on a specific grid implementation; any object that satisfies the `INode` interface can be used.
-* **Extensibility** – Custom heuristics or node types can be injected without touching the core.
-* **Testing** – All public methods are covered by unit tests (see `tests/`).
-
----
-
-## Testing
-
-The project uses **Jest** as the test runner.
+The same maze with eight neighbours, where the path slips diagonally along the
+opening:
 
 ```bash
-# Run the full test suite
-npm test
-
-# Run with coverage report
-npm run test:coverage
+python -m src.main --diagonal --heuristic euclidean
 ```
 
-Continuous Integration runs the test suite on every push and pull request, ensuring that coverage never drops below 90 %.
+```
+S..........
+.*.........
+..*.###....
+...*###....
+...*.......
+....******G
 
----
+11 steps, 11 cost (euclidean, 8-connected)
+```
 
-## Contribution Guidelines
+`--heuristic` accepts `manhattan`, `euclidean` and `zero`; `zero` degrades the
+search to Dijkstra, which is useful when you want to compare path costs.
 
-Contributions are welcome! Please follow these steps:
+## Library
 
-1. **Fork** the repository and **clone** your fork.
-2. **Create a feature branch**: `git checkout -b feat/your-feature`.
-3. **Install dependencies**: `npm install`.
-4. **Make your changes**. Keep code style consistent (ESLint + Prettier).
-5. **Add or update tests** to cover new functionality.
-6. **Run the test suite** and ensure all checks pass.
-7. **Commit** with a clear message and **push** to your fork.
-8. **Open a Pull Request** against `main`.
+```python
+from src import Grid, NoPathError, astar_search
 
-### Code Style
+grid = Grid.from_ascii(
+    [
+        "..........",
+        "..###.....",
+        "..........",
+    ]
+)
 
-- Use **TypeScript** (strict mode enabled).
-- Follow the existing naming conventions (`PascalCase` for classes, `camelCase` for functions/variables).
-- Run `npm run lint` before committing.
+path = astar_search(grid, start=(0, 0), goal=(2, 9))
+print(path)
+```
 
-### Review Process
+`astar_search` raises `NoPathError` (a `ValueError`) when the goal is
+unreachable, and `ValueError` when the start or the goal is blocked or outside
+the grid.
 
-- PRs will be reviewed by at least one maintainer.
-- Automated CI checks (lint, tests, coverage) must pass.
-- Once approved, the PR will be merged and a new version will be published.
+### Grids and costs
 
-## License
+`Grid` takes any 2-D iterable, so a NumPy array works directly:
 
-MIT — see [LICENSE](LICENSE).
+```python
+from src import Grid
+
+grid = Grid([[1, 1, 1], [float("inf"), 1, 1]])
+grid.cost((0, 0))  # 1.0
+grid.cost((1, 0))  # inf
+```
+
+Cells must be strictly positive, or `inf` for a wall. `Grid.from_ascii` turns
+`#` into walls and every other character into a cost-one floor; a custom `wall`
+character and a different `floor_cost` are accepted.
+
+Costs are added per visited cell, so a cell costing `3` is three times as
+expensive to cross as a cell costing `1`.
+
+### Diagonal moves
+
+`astar_search(..., diagonal=True)` allows the eight neighbours. A corner move is
+rejected unless both orthogonal cells between the two positions are walkable,
+which keeps paths from passing through the corner of a wall:
+
+```python
+grid = Grid.from_ascii([".#", "#."])
+astar_search(grid, (0, 0), (1, 1), diagonal=True)  # raises NoPathError
+```
+
+Even with diagonals, costs stay counted per cell rather than per geometric
+length. That keeps the arithmetic simple and matches grid movement.
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+The suite checks that paths are contiguous and walkable, that blocked and
+out-of-bounds endpoints are rejected, and that the cost found by A* matches a
+breadth-first reference on unit-cost grids. Diagonal moves are checked for both
+the five-cell corner-to-corner route and the no-corner-cutting rule.
+
+Two behaviours are worth knowing:
+
+- the heuristic must be admissible. `manhattan` is safe for four-connected
+  moves and `euclidean` for eight-connected moves. A heuristic that overestimates
+  can return a suboptimal path.
+- when several routes cost the same, the first one inserted into the frontier
+  wins, so results are deterministic for a given grid.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

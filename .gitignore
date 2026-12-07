@@ -1,27 +1,29 @@
-# .gitignore
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*.so
 
-# Ignore IDE files
+# Distribution and packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Test, lint and type-checker caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editors
+.vscode/
 .idea/
 
-# Ignore VSCode files
-.vscode/
-
-# Ignore Python cache
-__pycache__/
-
-# Ignore build artifacts
-build/
-
-# Ignore pip cache
-pip-wheel-wheel/
-
-# Ignore Ruff cache
-.ruffcache/
-
-# Ignore Ruff cache
-.ruffignore
-
-# Ignore other stuff
-*.log
-*.tmp
-*.swp
+# OS noise
+.DS_Store
